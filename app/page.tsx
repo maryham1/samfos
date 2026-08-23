@@ -55,7 +55,7 @@ export default function Home() {
       {/* our work */}
       <OurWork />
       {/* engineering cta */}
-      {/* <EngineeringCTA /> */}
+      <EngineeringCTA />
     </>
   );
 }
@@ -103,7 +103,7 @@ export function Hero() {
         {/* CTA Buttons */}
         <div className=" flex flex-col gap-4 sm:flex-row">
           <button className="group inline-flex items-center justify-center gap-3 rounded-md bg-[#082B78] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#0054C7]">
-            <Link href="#services">Our Services</Link>
+            <Link href="/services">Our Services</Link>
             <ArrowRight
               size={18}
               className="transition-transform duration-300 group-hover:translate-x-1"
@@ -332,77 +332,74 @@ export function OurWork() {
   );
 }
 
-// export function EngineeringCTA() {
-//   return (
-//     <section className="px-6 py-10 lg:px-10 lg:py-12">
-//       <div className="mx-auto max-w-7xl">
-//         <div className="rounded-2xl bg-[#082B78] px-6 py-8 text-white sm:px-8 lg:px-10 lg:py-9">
-//           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-//             {/* Left */}
-//             <div className="flex items-center gap-5">
-//               {/* Icon */}
-//               <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 sm:flex">
-//                 <Headphones size={32} strokeWidth={1.5} />
-//               </div>
+export function EngineeringCTA() {
+  return (
+    <section className="px-6 py-10 md:px-8 lg:px-12">
+      <div className="">
+        <div className="rounded-xl bg-[#082B78]  text-white px-10 py-10">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            {/* Left */}
+            <div className="flex items-center gap-5">
+              {/* Icon */}
+              <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 sm:flex">
+                <Headphones size={28} strokeWidth={1.5} />
+              </div>
 
-//               {/* Text */}
-//               <div>
-//                 <h2 className="text-xl font-bold sm:text-2xl">
-//                   Need Engineering Solutions?
-//                 </h2>
+              {/* Text */}
+              <div className="w-[300px]">
+                <h2 className="text-lg font-bold md:text-xl">
+                  Need Engineering Solutions?
+                </h2>
 
-//                 <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
-//                   Let&apos;s discuss how we can help you with reliable and
-//                   efficient engineering solutions.
-//                 </p>
-//               </div>
-//             </div>
+                <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
+                  Let&apos;s discuss how we can help you with reliable and
+                  efficient engineering solutions.
+                </p>
+              </div>
+            </div>
 
-//             {/* Contact Details */}
-//             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-//               {/* Phone */}
-//               <div className="flex items-center gap-3">
-//                 <Phone size={21} strokeWidth={1.8} />
+            {/* Contact Details */}
 
-//                 <div>
-//                   <p className="text-xs text-white/60">Call Us</p>
+            <div className="flex items-center gap-3">
+              <Phone size={28} strokeWidth={1.8} />
 
-//                   <a
-//                     href="tel:09035539038"
-//                     className="text-sm font-medium hover:text-[#00A9E0]"
-//                   >
-//                     0903 553 9038
-//                   </a>
+              <div>
+                <p className="text-xs text-white/60">Call Us</p>
 
-//                   <a
-//                     href="tel:08051445579"
-//                     className="block text-sm font-medium hover:text-[#00A9E0]"
-//                   >
-//                     0805 144 5579
-//                   </a>
-//                 </div>
-//               </div>
+                <a
+                  href="tel:09035539038"
+                  className="text-sm font-medium hover:text-[#00A9E0]"
+                >
+                  0903 553 9038
+                </a>
 
-//               {/* Email */}
-//               <div className="flex items-center gap-3">
-//                 <Mail size={21} strokeWidth={1.8} />
+                <a
+                  href="tel:08051445579"
+                  className="block text-sm font-medium hover:text-[#00A9E0]"
+                >
+                  0805 144 5579
+                </a>
+              </div>
+            </div>
 
-//                 <div>
-//                   <p className="text-xs text-white/60">Email Us</p>
+            {/* Email */}
+            <div className="flex items-center gap-3">
+              <Mail size={28} strokeWidth={1.8} />
 
-//                   <a
-//                     href="mailto:samfosengineering@gmail.com"
-//                     className="text-sm font-medium hover:text-[#00A9E0]"
-//                   >
-//                     samfosengineering@gmail.com
-//                   </a>
-//                 </div>
-//               </div>
-//             </div>
+              <div>
+                <p className="text-xs text-white/60">Email Us</p>
 
-//           </div>
-//         </div>
-//       </div>
-//     </section>
-//   );
-// }
+                <a
+                  href="mailto:samfosengineering@gmail.com"
+                  className="text-sm font-medium hover:text-[#00A9E0]"
+                >
+                  samfosengineering@gmail.com
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
