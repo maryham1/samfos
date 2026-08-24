@@ -7,7 +7,7 @@ import { servicess } from "@/app/constants/static-data";
 
 export default function WhatWeDo() {
   return (
-    <section className="bg-white  py-10 px-6 md:px-8 lg:px-12">
+    <section className="bg-white  py-10 px-6 md:px-8 lg:px-12" id="services">
       <div className="mx-auto max-w-7xl space-y-10">
         {/* Section Heading */}
         <div className="mx-auto max-w-3xl text-center space-y-1">
@@ -19,7 +19,7 @@ export default function WhatWeDo() {
             Engineering Solutions Across Multiple Disciplines
           </h2>
 
-          <p className=" text-sm md:text-base leading-7 text-gray-600 ">
+          <p className=" text-sm md:text-base  text-gray-600 ">
             From design and installation to maintenance and support, we provide
             reliable solutions that power homes, businesses and industries.
           </p>

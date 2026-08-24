@@ -4,11 +4,16 @@ import {
   Snowflake,
   Sun,
   Zap,
-  BadgeCheck,
   Users,
   Clock3,
-  ShieldCheck,
   CheckCircle2,
+  BadgeCheck,
+  Headset,
+  HardHat,
+  ShieldCheck,
+  Timer,
+  Eye,
+  Target,
 } from "lucide-react";
 
 // services
@@ -16,7 +21,7 @@ export const services = [
   {
     title: "Mechanical Services",
     description:
-      "Comprehensive mechanical solutions including plumbing, drainage, HVAC, firefighting, water treatment and more.",
+      "Comprehensive mechanical solutions including plumbing, drainage, firefighting, water treatment and more.",
     icon: Cog,
     href: "/services",
   },
@@ -108,12 +113,15 @@ export const servicess = [
     image: "/samfos-projects/mechanical.png",
     icon: Cog,
     subServices: [
-      "HVAC System Design & Installation",
+      "Solar Hot Water System",
       "Plumbing & Pipe Fitting",
-      "Ventilation & Exhaust Systems",
-      "Equipment Maintenance",
+      "Drainage System",
+      "Water Treatment & Waste Treatment",
       "Fire Fighting System",
+      "Hydrant System",
       "Sprinkler System",
+      "Fm 200 System",
+      "Servicing of Fire Extinguisher",
     ],
   },
 
@@ -124,10 +132,10 @@ export const servicess = [
     image: "/samfos-projects/project8.jpg",
     icon: Zap,
     subServices: [
-      "Electrical Installations",
+      "Power & Lighthning",
       "Power Distribution",
-      "Lighting Solutions",
-      "Testing & Commissioning",
+      "Earthling System & Lightning Arrestor",
+      "Cctv System",
       "Fire Alarm System",
       "Access Control Systems",
     ],
@@ -141,11 +149,11 @@ export const servicess = [
     icon: Snowflake,
     subServices: [
       "AC System Installation",
-      "Preventive Maintenance",
-      "Repairs & Servicing",
+      "Split System",
+      "Multi Split",
+      "Ducted Unit & Duct Works",
       "Ducted Unit & Duct Works",
       "Extraction System",
-      "Air Quality Solutions",
     ],
   },
 
@@ -157,11 +165,72 @@ export const servicess = [
     icon: Sun,
     subServices: [
       "Solar System Design & Installation",
-      "Inverters & Battery Systems",
-      "Hybrid Power Solutions",
+      "High Quality Solar Panel Sales",
+      "Charge Controller",
       "Solar Panel Maintenance",
       "Battery Backup Solutions",
-      "Energy Consultation",
+      "Energy Auditing",
+    ],
+  },
+];
+
+export const approaches = [
+  {
+    title: "Quality Assurance",
+    description:
+      "We deliver top-quality solutions that meet international standards.",
+    icon: BadgeCheck,
+  },
+  {
+    title: "Experienced Team",
+    description:
+      "Our engineers and technicians bring expertise, skill and dedication to every project.",
+    icon: HardHat,
+  },
+  {
+    title: "Safety First",
+    description:
+      "We prioritize the safety of our team, clients and the communities we serve.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Timely Delivery",
+    description:
+      "We are committed to delivering projects on time and within budget.",
+    icon: Timer,
+  },
+  {
+    title: "Reliable Support",
+    description:
+      "We provide ongoing support and maintenance for long-term performance.",
+    icon: Headset,
+  },
+];
+
+export const principles = [
+  {
+    title: "Our Mission",
+    icon: Target,
+    description:
+      "Our mission is to deliver safe, innovative, and high-quality mechanical and electrical solutions that power and optimize modern infrastructure. We commit to operational excellence, absolute job safety, and lasting client partnerships through honest and reliable service.",
+  },
+  {
+    title: "Our Vision",
+    icon: Eye,
+    description:
+      "Our vision is to be the first choice for Utilities, Contractors and Operators when they need solutions to their needs. We envision continued significant growth through partnerships, acquisitions, and creative product deployment. Our primary goal is to provide our customers with the highest value solution available in the marketplace fulfilling our mission of “Powering the Future”.",
+  },
+  {
+    title: "Our Values",
+    icon: ShieldCheck,
+    values: [
+      "Integrity",
+      "Quality",
+      "Safety",
+      "Innovation",
+      "Professionalism",
+      "Customer Satisfaction",
+      "Sustainability",
     ],
   },
 ];

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Settings2 } from "lucide-react";
+
 import WhatWeDo from "./_serviceComponet/whatWeDo";
+import { approaches } from "../constants/static-data";
 export const metadata = {
   title: "Services",
 };
@@ -10,6 +12,7 @@ export default function ServicesPage() {
     <>
       <ServicesHero />
       <WhatWeDo />
+      <OurApproach />
     </>
   );
 }
@@ -69,6 +72,60 @@ export function ServicesHero() {
               />
             </Link>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function OurApproach() {
+  return (
+    <section className="px-6 py-10 md:px-8 lg:px-12 bg-white">
+      <div className="mx-auto max-w-7xl rounded-xl bg-[#f2f7ff] px-10 py-10  space-y-4">
+        {/* Heading */}
+        <div className="text-center ">
+          <span className="text-xs font-semibold uppercase tracking-[0.15em] text-[#0057B8]">
+            Our Approach
+          </span>
+
+          <h2 className="text-xl font-bold tracking-tight text-gray-950 md:text-3xl">
+            Why Clients Choose Samfos Engineering
+          </h2>
+
+          <div className="mx-auto mt-2 h-[2px] w-10 bg-[#00A9E0]" />
+        </div>
+
+        {/* Approach Items */}
+        <div className=" grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+          {approaches.map((approach, index) => {
+            const Icon = approach.icon;
+
+            return (
+              <div
+                key={approach.title}
+                className={`px-5 py-4 text-center space-y-2 ${
+                  index !== approaches.length - 1
+                    ? "border-b border-[#d7e2f2] lg:border-b-0 lg:border-r"
+                    : ""
+                }`}
+              >
+                {/* Icon */}
+                <div className="mx-auto flex h-14 w-14 items-center justify-center text-[#0057B8]">
+                  <Icon size={38} strokeWidth={1.6} />
+                </div>
+
+                {/* Title */}
+                <h3 className=" text-sm font-bold text-[#082B78]">
+                  {approach.title}
+                </h3>
+
+                {/* Description */}
+                <p className="mx-auto  max-w-[180px] text-xs leading-5 text-gray-600">
+                  {approach.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

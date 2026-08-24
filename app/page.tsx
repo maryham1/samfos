@@ -207,7 +207,7 @@ export function Services() {
   return (
     <section
       id="services"
-      className="bg-[#fcfcfc] px-6 py-10 md:px-8 lg:px-12 "
+      className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12 "
     >
       <div className="mx-auto max-w-7xl space-y-4">
         {/* Section Header */}
@@ -269,7 +269,7 @@ export function Services() {
 
 export function OurWork() {
   return (
-    <section id="work" className="bg-[#fcfcfc] px-6 py-10 md:px-8 lg:px-12">
+    <section id="work" className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl space-y-4">
         {/* Section Header */}
         <div className="text-center space-y-2">
@@ -334,7 +334,7 @@ export function OurWork() {
 
 export function EngineeringCTA() {
   return (
-    <section className="px-6 py-10 md:px-8 lg:px-12">
+    <section className="px-6 py-10 md:px-8 lg:px-12 bg-white">
       <div className="">
         <div className="rounded-xl bg-[#082B78]  text-white px-10 py-10">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
