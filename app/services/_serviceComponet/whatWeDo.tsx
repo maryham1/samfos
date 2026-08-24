@@ -26,7 +26,7 @@ export default function WhatWeDo() {
         </div>
 
         {/* Service Cards */}
-        <div className="grid gap-5 md:grid-cols-4 ">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4 ">
           {servicess.map((service) => (
             <ServiceCard key={service.title} service={service} />
           ))}
@@ -42,28 +42,16 @@ function ServiceCard({ service }: { service: (typeof servicess)[number] }) {
   const Icon = service.icon;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <article className="group flex h-full flex-col p-6 gap-4 overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       {/* Image */}
-      <div className="relative h-52">
-        <Image
-          src={service.image}
-          alt={service.title}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
-        />
-
-        {/* Icon */}
-        <div className="absolute -bottom-5 left-5 flex h-10 w-10 items-center justify-center rounded-md bg-[#e1eefe] text-[#082B78] shadow-md">
-          <Icon size={20} strokeWidth={1.8} />
-        </div>
+      <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#082B78] text-white transition-colors duration-300 group-hover:bg-[#0057B8]">
+        <Icon size={24} strokeWidth={1.8} />
       </div>
-
       {/* Content */}
-      <div className="flex  flex-col px-6 py-10">
+      <div className="flex  flex-col ">
         <h3 className="text-md font-bold text-[#082B78]">{service.title}</h3>
 
-        <p className="mt-4 text-sm leading-6 text-gray-600">
+        <p className=" text-sm leading-6 text-gray-600">
           {service.description}
         </p>
 
@@ -90,7 +78,7 @@ function ServiceCard({ service }: { service: (typeof servicess)[number] }) {
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="group/button mt-auto inline-flex w-fit items-center gap-2 pt-6 text-sm font-semibold text-[#0057B8]"
+          className="group/button mt-auto inline-flex w-fit items-center gap-2 pt-4 text-sm font-semibold text-[#0057B8]"
         >
           {isExpanded ? "Show Less" : "Learn More"}
 

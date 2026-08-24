@@ -66,7 +66,7 @@ export function AboutHero() {
 export function AboutDetails() {
   return (
     <section id="about" className="bg-white px-6 md:px-8 lg:px-12 py-10 ">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-0">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 lg:grid-cols-2 lg:gap-0">
         {/* left content */}
         <div className="max-w-xl space-y-4">
           <h2 className="text-2xl font-bold leading-tight tracking-tight text-gray-950 md:text-3xl lg:text-[40px]">
@@ -76,7 +76,7 @@ export function AboutDetails() {
           </h2>
 
           {/* Description */}
-          <div className="  text-[15px] leading-7 text-gray-600 md:w-[500px]">
+          <div className="  text-[15px] leading-7 text-gray-600 md:w-[350px] lg:w-[500px]">
             <p>
               Samfos Engineering is a reputable group of Mechanical & Electrical
               Engineers delivering high-quality engineering solutions across a
@@ -162,7 +162,7 @@ export function MissionVisionValues() {
         </div>
 
         {/* Cards */}
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {principles.map((principle) => {
             const Icon = principle.icon;
 

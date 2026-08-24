@@ -33,7 +33,7 @@ export default function Footer() {
     <footer className="bg-[#082B78] text-white">
       {/* Main Footer */}
       <div className="mx-auto max-w-7xl px-6 md:px-8 lg:px-12 py-10">
-        <div className="flex flex-col gap-5 lg:flex-row justify-between">
+        <div className="flex flex-col gap-5 md:flex-row lg:flex-row justify-between">
           {/* Company */}
           <div className="lg:col-span-1">
             <Link href="/" className="inline-block">
@@ -46,7 +46,7 @@ export default function Footer() {
               />
             </Link>
 
-            <p className="mt-5 text-sm leading-6 text-white/75 w-auto lg:w-[200px]">
+            <p className="mt-5 text-sm leading-6 text-white/75 w-auto md:w-[150px] lg:w-[200px]">
               Group of Mechanical & Electrical Engineers delivering dependable
               engineering solutions with a commitment to quality, safety and
               customer satisfaction.

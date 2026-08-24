@@ -125,7 +125,7 @@ export function Hero() {
 export function About() {
   return (
     <section id="about" className="bg-white px-6 md:px-8 lg:px-12 py-10 ">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-0">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 lg:grid-cols-2 lg:gap-0">
         {/* left content */}
         <div className="max-w-xl space-y-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#008FE8]">
@@ -140,7 +140,7 @@ export function About() {
           </h2>
 
           {/* Description */}
-          <div className="  text-[15px] leading-7 text-gray-600 md:w-[500px]">
+          <div className="  text-[15px] leading-7 text-gray-600 md:w-[350px] lg:w-[500px]">
             <p>
               Samfos Engineering is a reputable group of Mechanical & Electrical
               Engineers delivering high-quality engineering solutions across a
@@ -319,7 +319,7 @@ export function OurWork() {
         {/* View More */}
         <div className="flex justify-center">
           <button className="group inline-flex items-center gap-3 rounded-md border border-[#0057B8] px-6 py-3 text-sm font-semibold text-[#0057B8] transition-all duration-300 hover:bg-[#0057B8] hover:text-white">
-            <Link href="/projets">View More Projects</Link>
+            <Link href="/projects">View More Projects</Link>
 
             <ArrowRight
               size={17}
@@ -337,7 +337,7 @@ export function EngineeringCTA() {
     <section className="px-6 py-10 md:px-8 lg:px-12 bg-white">
       <div className="">
         <div className="rounded-xl bg-[#082B78]  text-white px-10 py-10">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-8 md:flex-row lg:flex-row lg:items-center lg:justify-between">
             {/* Left */}
             <div className="flex items-center gap-5">
               {/* Icon */}
@@ -346,7 +346,7 @@ export function EngineeringCTA() {
               </div>
 
               {/* Text */}
-              <div className="w-[300px]">
+              <div className="w-auto md:w-[160px] lg:w-[300px] ">
                 <h2 className="text-lg font-bold md:text-xl">
                   Need Engineering Solutions?
                 </h2>

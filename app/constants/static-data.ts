@@ -14,6 +14,9 @@ import {
   Timer,
   Eye,
   Target,
+  Settings,
+  Building2,
+  BatteryCharging,
 } from "lucide-react";
 
 // services
@@ -23,28 +26,28 @@ export const services = [
     description:
       "Comprehensive mechanical solutions including plumbing, drainage, firefighting, water treatment and more.",
     icon: Cog,
-    href: "/services",
+    href: "/services#mechanical",
   },
   {
     title: "Electrical Services",
     description:
       "Power systems, lighting, control systems, wiring, installation and maintenance for reliable electrical solutions.",
     icon: Zap,
-    href: "/services",
+    href: "/services#electrical",
   },
   {
     title: "Air Conditioning Services",
     description:
       "Supply, installation and maintenance of air conditioning systems for residential, commercial and industrial use.",
     icon: Snowflake,
-    href: "/services",
+    href: "/services#air-conditioning",
   },
   {
     title: "Solar & Power Solutions",
     description:
       "Solar system design, supply, installation, inverters, batteries and energy solutions for homes and businesses.",
     icon: Sun,
-    href: "/services",
+    href: "/services#solar",
   },
 ];
 
@@ -108,9 +111,10 @@ export const projects = [
 export const servicess = [
   {
     title: "Mechanical Services",
+    href: "#mechanical",
     description:
       "We provide advanced mechanical solutions including HVAC systems, plumbing, ventilation, fabrication and equipment installation.",
-    image: "/samfos-projects/mechanical.png",
+
     icon: Cog,
     subServices: [
       "Solar Hot Water System",
@@ -127,9 +131,10 @@ export const servicess = [
 
   {
     title: "Electrical Services",
+    href: "#electrical",
     description:
       "Our electrical services cover power distribution, lighting, wiring, testing and commissioning for safe and efficient operations.",
-    image: "/samfos-projects/project8.jpg",
+
     icon: Zap,
     subServices: [
       "Power & Lighthning",
@@ -143,9 +148,10 @@ export const servicess = [
 
   {
     title: "Air Conditioning Services",
+    href: "#air-conditioning",
     description:
       "We design, supply, install and maintain air conditioning systems that ensure comfort, efficiency and clean indoor air quality.",
-    image: "/samfos-projects/project2.jpg",
+
     icon: Snowflake,
     subServices: [
       "AC System Installation",
@@ -159,9 +165,10 @@ export const servicess = [
 
   {
     title: "Solar & Power Solutions",
+    href: "#solar",
     description:
       "We harness clean energy to power your world with reliable and sustainable solar and power backup solutions.",
-    image: "/samfos-projects/project5.jpg",
+
     icon: Sun,
     subServices: [
       "Solar System Design & Installation",
@@ -232,5 +239,50 @@ export const principles = [
       "Customer Satisfaction",
       "Sustainability",
     ],
+  },
+];
+
+export const projectss = [
+  {
+    title: "Solar Power Installation",
+    description:
+      "10kW solar power system installation for a commercial facility to ensure clean and reliable energy.",
+    image: "/samfos-projects/project5.jpg",
+    icon: Sun,
+  },
+  {
+    title: "Electrical Installation",
+    description:
+      "Installation of electrical distribution systems for an industrial facility to improve power reliability.",
+    image: "/samfos-projects/project8.jpg",
+    icon: Zap,
+  },
+  {
+    title: "Air Conditioning Installation",
+    description:
+      "Design and installation of energy-efficient air conditioning systems for improved comfort and performance.",
+    image: "/samfos-projects/project2.jpg",
+    icon: Snowflake,
+  },
+  {
+    title: "Mechanical Installation",
+    description:
+      "Supply and installation of mechanical and pumping systems for reliable water circulation and facility operations.",
+    image: "/samfos-projects/mechanical.png",
+    icon: Settings,
+  },
+  {
+    title: "Power Distribution System",
+    description:
+      "Upgrade and installation of power distribution systems designed to enhance safety and efficiency.",
+    image: "/samfos-projects/project4.jpg",
+    icon: Building2,
+  },
+  {
+    title: "Inverter & Battery Installation",
+    description:
+      "Installation of inverter and battery backup systems for uninterrupted power supply and energy security.",
+    image: "/samfos-projects/inverter-battery.png",
+    icon: BatteryCharging,
   },
 ];
