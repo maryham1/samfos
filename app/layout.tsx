@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
+//env
 export const metadata: Metadata = {
   title: "Samfos Engineering | Mechanical & Electrical Engineering Solutions",
   description:
