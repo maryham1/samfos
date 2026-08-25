@@ -5,6 +5,7 @@ import { services } from "./constants/static-data";
 import herobg from "@/public/heroSection-bg.png";
 import { strengths } from "./constants/static-data";
 import { projects } from "./constants/static-data";
+import FloatingContact from "./_components/FloatingContact";
 
 export const metadata = {
   title: "Home",
@@ -56,6 +57,7 @@ export default function Home() {
       <OurWork />
       {/* engineering cta */}
       <EngineeringCTA />
+      <FloatingContact />
     </>
   );
 }
@@ -393,7 +395,7 @@ export function EngineeringCTA() {
                   href="mailto:samfosengineering@gmail.com"
                   className="text-sm font-medium hover:text-[#00A9E0]"
                 >
-                  samfosengineering@gmail.com
+                  samfosengr@gmail.com
                 </a>
               </div>
             </div>

@@ -234,7 +234,7 @@ export function ContactSection() {
                 <h3 className="font-semibold text-[#082B78]">Email Us</h3>
 
                 <p className="mt-1 text-sm text-gray-600">
-                  samfosengineering@gmail.com
+                  samfosengr@gmail.com
                 </p>
               </div>
             </div>

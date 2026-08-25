@@ -187,7 +187,7 @@ export default function Footer() {
                   href="mailto:samfosengineering@gmail.com"
                   className="break-all text-sm text-white/75 hover:text-white"
                 >
-                  samfosengineering@gmail.com
+                  samfosengr@gmail.com
                 </a>
               </div>
             </div>
