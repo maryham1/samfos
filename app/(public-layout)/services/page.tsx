@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight, Settings2 } from "lucide-react";
 
 import WhatWeDo from "./_serviceComponet/whatWeDo";
-import { approaches } from "../constants/static-data";
+import { approaches } from "@/app/constants/static-data";
+
 export const metadata = {
   title: "Services",
 };

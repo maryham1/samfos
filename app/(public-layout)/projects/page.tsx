@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, HardHat } from "lucide-react";
 
-import { projectss } from "../constants/static-data";
+import { projectss } from "../../constants/static-data";
 
 export const metadata = {
   title: "Projects",

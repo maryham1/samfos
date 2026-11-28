@@ -11,7 +11,7 @@ import {
 import { FormEvent, useState } from "react";
 
 import toast from "react-hot-toast";
-import { useContact } from "../src/hooks/useContact";
+import { useContact } from "../../src/hooks/useContact";
 
 // export const metadata = {
 //   title: "Contact",

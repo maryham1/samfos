@@ -2,7 +2,7 @@ import { Building2, Settings2 } from "lucide-react";
 import Image from "next/image";
 
 import { CheckCircle2, Eye, Target, ShieldCheck } from "lucide-react";
-import { principles } from "../constants/static-data";
+import { principles } from "../../constants/static-data";
 
 export const metadata = {
   title: "About",

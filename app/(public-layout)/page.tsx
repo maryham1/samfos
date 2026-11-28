@@ -2,13 +2,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Headphones, Mail, Phone } from "lucide-react";
-import { services } from "./constants/static-data";
-import herobg from "@/public/heroSection-bg.png";
-import { strengths } from "./constants/static-data";
-import { projects } from "./constants/static-data";
-import FloatingContact from "./_components/FloatingContact";
-import ScrollReveal from "./_components/ScrollReveal";
+
 import { motion } from "motion/react";
+import { projects, services, strengths } from "../constants/static-data";
+import ScrollReveal from "../_components/ScrollReveal";
+import FloatingContact from "../_components/FloatingContact";
+import herobg from "@/public/heroSection-bg.png";
 
 // export const metadata = {
 //   title: "Home",
