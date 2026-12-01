@@ -593,7 +593,7 @@ export default function CheckoutPage() {
 
   if (paymentStage === "awaiting_transfer" && bankTransfer) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F5F7FC] px-4 py-12">
+      <main className="flex min-h-screen mt-15 items-center justify-center bg-[#F5F7FC] px-4 py-12">
         <section className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-3xl text-[#082B78]">
