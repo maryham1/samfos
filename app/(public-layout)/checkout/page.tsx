@@ -29,6 +29,8 @@ interface CheckoutForm {
   deliveryNote: string;
 }
 
+type CheckoutFieldErrors = Partial<Record<keyof CheckoutForm, string>>;
+
 interface CompletedOrder {
   orderNumber: string;
   customerName: string;
@@ -66,10 +68,10 @@ export default function CheckoutPage() {
   const [form, setForm] = useState<CheckoutForm>(initialForm);
 
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  // Payment methods appear in a modal after form validation.
   const [showPaymentMethods, setShowPaymentMethods] = useState(false);
 
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
@@ -97,38 +99,48 @@ export default function CheckoutPage() {
       ...current,
       [field]: value,
     }));
+
+    // Clear the field's validation message as the customer corrects it.
+    setFieldErrors((current) => ({
+      ...current,
+      [field]: undefined,
+    }));
   };
 
   // ==========================================================
   // FORM VALIDATION
   // ==========================================================
 
-  const validateForm = () => {
+  const validateForm = (): CheckoutFieldErrors => {
+    const errors: CheckoutFieldErrors = {};
+
     if (form.customerName.trim().length < 2) {
-      return "Please enter your full name.";
+      errors.customerName =
+        "Please enter your full name (at least 2 characters).";
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.customerEmail.trim())) {
-      return "Please enter a valid email address.";
+      errors.customerEmail = "Please enter a valid email address.";
     }
 
     if (!/^\+?[0-9\s()-]{7,20}$/.test(form.customerPhone.trim())) {
-      return "Please enter a valid phone number.";
+      errors.customerPhone = "Please enter a valid phone number.";
     }
 
     if (form.deliveryAddress.trim().length < 5) {
-      return "Please enter your delivery address.";
+      errors.deliveryAddress =
+        "Please enter a valid delivery address (at least 5 characters).";
     }
 
     if (form.city.trim().length < 2) {
-      return "Please enter your city.";
+      errors.city = "Please enter your city.";
     }
 
     if (form.state.trim().length < 2) {
-      return "Please enter your state.";
+      errors.state = "Please enter your state.";
     }
 
-    return "";
+    return errors;
   };
 
   // ==========================================================
@@ -307,10 +319,11 @@ export default function CheckoutPage() {
     setError("");
 
     // Validate all required customer and delivery fields.
-    const validationError = validateForm();
+    const validationErrors = validateForm();
+    setFieldErrors(validationErrors);
 
-    if (validationError) {
-      setError(validationError);
+    if (Object.keys(validationErrors).length > 0) {
+      setShowPaymentMethods(false);
       return;
     }
 
@@ -811,6 +824,7 @@ export default function CheckoutPage() {
         </div>
 
         <form
+          noValidate
           onSubmit={handleSubmit}
           className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]"
         >
@@ -829,7 +843,6 @@ export default function CheckoutPage() {
                   </label>
 
                   <input
-                    required
                     type="text"
                     autoComplete="name"
                     value={form.customerName}
@@ -837,8 +850,28 @@ export default function CheckoutPage() {
                       updateField("customerName", e.target.value)
                     }
                     placeholder="Enter your full name"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                    aria-invalid={Boolean(fieldErrors.customerName)}
+                    aria-describedby={
+                      fieldErrors.customerName
+                        ? "customerName-error"
+                        : undefined
+                    }
+                    className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                      fieldErrors.customerName
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
                   />
+
+                  {fieldErrors.customerName && (
+                    <p
+                      id="customerName-error"
+                      role="alert"
+                      className="mt-1.5 text-sm text-red-600"
+                    >
+                      {fieldErrors.customerName}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -847,7 +880,6 @@ export default function CheckoutPage() {
                   </label>
 
                   <input
-                    required
                     type="email"
                     autoComplete="email"
                     value={form.customerEmail}
@@ -855,8 +887,28 @@ export default function CheckoutPage() {
                       updateField("customerEmail", e.target.value)
                     }
                     placeholder="example@email.com"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                    aria-invalid={Boolean(fieldErrors.customerEmail)}
+                    aria-describedby={
+                      fieldErrors.customerEmail
+                        ? "customerEmail-error"
+                        : undefined
+                    }
+                    className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                      fieldErrors.customerEmail
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
                   />
+
+                  {fieldErrors.customerEmail && (
+                    <p
+                      id="customerEmail-error"
+                      role="alert"
+                      className="mt-1.5 text-sm text-red-600"
+                    >
+                      {fieldErrors.customerEmail}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -865,7 +917,6 @@ export default function CheckoutPage() {
                   </label>
 
                   <input
-                    required
                     type="tel"
                     autoComplete="tel"
                     value={form.customerPhone}
@@ -873,8 +924,28 @@ export default function CheckoutPage() {
                       updateField("customerPhone", e.target.value)
                     }
                     placeholder="+234..."
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                    aria-invalid={Boolean(fieldErrors.customerPhone)}
+                    aria-describedby={
+                      fieldErrors.customerPhone
+                        ? "customerPhone-error"
+                        : undefined
+                    }
+                    className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                      fieldErrors.customerPhone
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
                   />
+
+                  {fieldErrors.customerPhone && (
+                    <p
+                      id="customerPhone-error"
+                      role="alert"
+                      className="mt-1.5 text-sm text-red-600"
+                    >
+                      {fieldErrors.customerPhone}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -893,7 +964,6 @@ export default function CheckoutPage() {
                   </label>
 
                   <textarea
-                    required
                     rows={3}
                     autoComplete="street-address"
                     value={form.deliveryAddress}
@@ -901,8 +971,28 @@ export default function CheckoutPage() {
                       updateField("deliveryAddress", e.target.value)
                     }
                     placeholder="House number, street name, area..."
-                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                    aria-invalid={Boolean(fieldErrors.deliveryAddress)}
+                    aria-describedby={
+                      fieldErrors.deliveryAddress
+                        ? "deliveryAddress-error"
+                        : undefined
+                    }
+                    className={`w-full resize-none rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                      fieldErrors.deliveryAddress
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
                   />
+
+                  {fieldErrors.deliveryAddress && (
+                    <p
+                      id="deliveryAddress-error"
+                      role="alert"
+                      className="mt-1.5 text-sm text-red-600"
+                    >
+                      {fieldErrors.deliveryAddress}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -912,14 +1002,29 @@ export default function CheckoutPage() {
                     </label>
 
                     <input
-                      required
                       type="text"
                       autoComplete="address-level2"
                       value={form.city}
                       onChange={(e) => updateField("city", e.target.value)}
                       placeholder="City"
-                      className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                      aria-invalid={Boolean(fieldErrors.city)}
+                      aria-describedby={
+                        fieldErrors.city ? "city-error" : undefined
+                      }
+                      className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                        fieldErrors.city ? "border-red-500" : "border-gray-300"
+                      }`}
                     />
+
+                    {fieldErrors.city && (
+                      <p
+                        id="city-error"
+                        role="alert"
+                        className="mt-1.5 text-sm text-red-600"
+                      >
+                        {fieldErrors.city}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -928,14 +1033,29 @@ export default function CheckoutPage() {
                     </label>
 
                     <input
-                      required
                       type="text"
                       autoComplete="address-level1"
                       value={form.state}
                       onChange={(e) => updateField("state", e.target.value)}
                       placeholder="State"
-                      className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                      aria-invalid={Boolean(fieldErrors.state)}
+                      aria-describedby={
+                        fieldErrors.state ? "state-error" : undefined
+                      }
+                      className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                        fieldErrors.state ? "border-red-500" : "border-gray-300"
+                      }`}
                     />
+
+                    {fieldErrors.state && (
+                      <p
+                        id="state-error"
+                        role="alert"
+                        className="mt-1.5 text-sm text-red-600"
+                      >
+                        {fieldErrors.state}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -978,6 +1098,7 @@ export default function CheckoutPage() {
                       >
                         Choose Payment Method
                       </h2>
+
                       <p className="mt-1 text-sm text-gray-500">
                         Select how you would like to pay for your order.
                       </p>
@@ -1005,7 +1126,7 @@ export default function CheckoutPage() {
                           : "border-gray-200 hover:border-blue-300"
                       }`}
                     >
-                      <div className="flex  h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-[#082B78]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-[#082B78]">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
@@ -1018,6 +1139,7 @@ export default function CheckoutPage() {
                           <path d="M2 10h20M6 15h4" />
                         </svg>
                       </div>
+
                       <div>
                         <h3 className="mt-4 text-sm font-semibold text-gray-900">
                           Debit / Credit Card
@@ -1027,12 +1149,6 @@ export default function CheckoutPage() {
                           Pay securely using your bank card.
                         </p>
                       </div>
-
-                      {/* {selectedPaymentMethod === "CARD" && (
-                        <span className="mt-3 inline-block text-sm font-semibold text-[#082B78]">
-                          ✓ Selected
-                        </span>
-                      )} */}
                     </button>
 
                     {/* BANK TRANSFER */}
@@ -1058,6 +1174,7 @@ export default function CheckoutPage() {
                           <path d="M3 10h18M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18M12 3 2 8h20L12 3Z" />
                         </svg>
                       </div>
+
                       <div>
                         <h3 className="mt-4 text-sm font-semibold text-gray-900">
                           Bank Transfer
@@ -1067,12 +1184,6 @@ export default function CheckoutPage() {
                           Pay using a temporary bank account.
                         </p>
                       </div>
-
-                      {/* {selectedPaymentMethod === "BANK_TRANSFER" && (
-                        <span className="mt-3 inline-block text-sm font-semibold text-[#082B78]">
-                          ✓ Selected
-                        </span>
-                      )} */}
                     </button>
                   </div>
 
@@ -1107,7 +1218,7 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {/* ERROR MESSAGE */}
+            {/* GENERAL ERROR MESSAGE: PAYMENT / STOCK / CART */}
 
             {error && (
               <div
@@ -1189,12 +1300,6 @@ export default function CheckoutPage() {
             <p className="mt-3 text-center text-xs text-gray-500">
               Secure checkout powered by Paystack.
             </p>
-
-            {/* <div className="mt-4 flex items-center justify-center gap-2 text-xs text-gray-400">
-              <span>Secure payment</span>
-              <span>•</span>
-              <span>Encrypted checkout</span>
-            </div> */}
           </aside>
         </form>
       </div>
