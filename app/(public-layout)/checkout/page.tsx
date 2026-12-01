@@ -1,16 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
 import { useCart } from "@/app/src/context/CartContext";
 
 import type {
-  BankTransferDetails,
   CardPaymentDetails,
   CreateOrderPayload,
-  PaymentMethod,
 } from "@/app/src/types/order";
 
 import {
@@ -38,12 +36,7 @@ interface CompletedOrder {
   trackingToken: string;
 }
 
-type PaymentStage =
-  | "idle"
-  | "verifying"
-  | "processing"
-  | "awaiting_transfer"
-  | "success";
+type PaymentStage = "idle" | "verifying" | "processing" | "success";
 
 const initialForm: CheckoutForm = {
   customerName: "",
@@ -72,11 +65,6 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  const [showPaymentMethods, setShowPaymentMethods] = useState(false);
-
-  const [selectedPaymentMethod, setSelectedPaymentMethod] =
-    useState<PaymentMethod>("CARD");
-
   const [paymentStage, setPaymentStage] = useState<PaymentStage>("idle");
 
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(
@@ -84,12 +72,6 @@ export default function CheckoutPage() {
   );
 
   const [paymentReference, setPaymentReference] = useState("");
-
-  const [bankTransfer, setBankTransfer] = useState<BankTransferDetails | null>(
-    null,
-  );
-
-  const [copied, setCopied] = useState(false);
 
   const deliveryFee = 0;
   const total = subtotal + deliveryFee;
@@ -100,7 +82,6 @@ export default function CheckoutPage() {
       [field]: value,
     }));
 
-    // Clear the field's validation message as the customer corrects it.
     setFieldErrors((current) => ({
       ...current,
       [field]: undefined,
@@ -148,24 +129,14 @@ export default function CheckoutPage() {
   // ==========================================================
 
   const confirmPayment = useCallback(
-    async (reference: string, silent = false) => {
+    async (reference: string) => {
       if (isVerifying) return;
 
       setIsVerifying(true);
-
-      if (!bankTransfer) {
-        setPaymentStage("verifying");
-      }
-
-      if (!silent) {
-        setError("");
-      }
+      setPaymentStage("verifying");
+      setError("");
 
       try {
-        // Backend checks:
-        // CARD          -> Paystack transaction verification
-        // BANK_TRANSFER -> Paystack pending-charge verification
-
         const response = await verifyPayment(reference);
 
         // ----------------------------------------------------
@@ -195,8 +166,6 @@ export default function CheckoutPage() {
           sessionStorage.removeItem("samfos-payment-reference");
           sessionStorage.removeItem("samfos-pending-order");
 
-          setBankTransfer(null);
-
           // Only clear the cart after backend confirmation.
           clearCart();
 
@@ -208,15 +177,12 @@ export default function CheckoutPage() {
         // ----------------------------------------------------
 
         if (response.processing || response.paymentStatus === "PROCESSING") {
-          setPaymentStage(bankTransfer ? "awaiting_transfer" : "processing");
-
+          setPaymentStage("processing");
           setPaymentReference(reference);
 
-          if (!silent) {
-            setError(
-              "Your payment is being processed. Please check again shortly.",
-            );
-          }
+          setError(
+            "Your payment is being processed. Please check again shortly.",
+          );
 
           return;
         }
@@ -226,17 +192,12 @@ export default function CheckoutPage() {
         // ----------------------------------------------------
 
         if (response.paymentStatus === "PENDING" || response.success) {
-          setPaymentStage(bankTransfer ? "awaiting_transfer" : "processing");
-
+          setPaymentStage("processing");
           setPaymentReference(reference);
 
-          if (!silent) {
-            setError(
-              bankTransfer
-                ? "We have not received confirmation of your transfer yet. Please wait and check again."
-                : "Payment confirmation is pending. Please check again shortly.",
-            );
-          }
+          setError(
+            "Payment confirmation is pending. Please check again shortly.",
+          );
 
           return;
         }
@@ -248,82 +209,32 @@ export default function CheckoutPage() {
         console.error("Payment verification error:", err);
 
         setPaymentReference(reference);
+        setPaymentStage("processing");
 
-        if (bankTransfer) {
-          setPaymentStage("awaiting_transfer");
-        } else {
-          setPaymentStage("processing");
-        }
-
-        if (!silent) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Payment confirmation is pending. Please check again.",
-          );
-        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Payment confirmation is pending. Please check again.",
+        );
       } finally {
         setIsVerifying(false);
       }
     },
-    [bankTransfer, clearCart, isVerifying],
+    [clearCart, isVerifying],
   );
 
   // ==========================================================
-  // AUTOMATIC BANK TRANSFER VERIFICATION
-  // ==========================================================
-
-  useEffect(() => {
-    if (paymentStage !== "awaiting_transfer" || !bankTransfer || isVerifying) {
-      return;
-    }
-
-    // Check Paystack through our backend every 10 seconds.
-    // A webhook is not required for this polling flow.
-
-    const timeout = window.setTimeout(() => {
-      void confirmPayment(bankTransfer.reference, true);
-    }, 10000);
-
-    return () => window.clearTimeout(timeout);
-  }, [paymentStage, bankTransfer, isVerifying, confirmPayment]);
-
-  // ==========================================================
-  // COPY BANK ACCOUNT NUMBER
-  // ==========================================================
-
-  const copyAccountNumber = async () => {
-    if (!bankTransfer?.accountNumber) return;
-
-    try {
-      await navigator.clipboard.writeText(bankTransfer.accountNumber);
-
-      setCopied(true);
-
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 2000);
-    } catch (err) {
-      console.error("Unable to copy account number:", err);
-
-      setError("Unable to copy account number. Please copy it manually.");
-    }
-  };
-
-  // ==========================================================
-  // CHECKOUT SUBMISSION
+  // CHECKOUT SUBMISSION - CARD PAYMENT ONLY
   // ==========================================================
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
 
-    // Validate all required customer and delivery fields.
     const validationErrors = validateForm();
     setFieldErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
-      setShowPaymentMethods(false);
       return;
     }
 
@@ -345,25 +256,6 @@ export default function CheckoutPage() {
       return;
     }
 
-    // FIRST CLICK:
-    // Show the payment modal only.
-    // Do not create an order yet.
-
-    if (!showPaymentMethods) {
-      setShowPaymentMethods(true);
-      setError("");
-      return;
-    }
-
-    if (!selectedPaymentMethod) {
-      setError("Please select a payment method.");
-      return;
-    }
-
-    // SECOND CLICK:
-    // Create the order and initialize the selected Paystack method.
-
-    setShowPaymentMethods(false);
     setIsSubmitting(true);
 
     try {
@@ -402,17 +294,17 @@ export default function CheckoutPage() {
       );
 
       // ------------------------------------------------------
-      // 2. INITIALIZE PAYSTACK PAYMENT
+      // 2. INITIALIZE CARD PAYMENT
       // ------------------------------------------------------
 
       const paymentResponse = await initializePayment(
         orderResponse.order.orderId,
-        selectedPaymentMethod,
+        "CARD",
       );
 
       if (!paymentResponse.success || !paymentResponse.payment?.reference) {
         throw new Error(
-          paymentResponse.message || "Unable to initialize payment.",
+          paymentResponse.message || "Unable to initialize card payment.",
         );
       }
 
@@ -423,38 +315,16 @@ export default function CheckoutPage() {
 
       setPaymentReference(reference);
 
-      // ======================================================
-      // BANK TRANSFER
-      // ======================================================
-
-      if (payment.paymentMethod === "BANK_TRANSFER") {
-        const transfer = payment as BankTransferDetails;
-
-        if (!transfer.accountNumber || !transfer.bankName) {
-          throw new Error(
-            "Paystack did not return the bank transfer account details.",
-          );
-        }
-
-        setBankTransfer(transfer);
-        setPaymentStage("awaiting_transfer");
-        setError("");
-        setIsSubmitting(false);
-
-        return;
-      }
-
-      // ======================================================
-      // CARD PAYMENT
-      // ======================================================
-
       const cardPayment = payment as CardPaymentDetails;
 
       if (!cardPayment.accessCode) {
         throw new Error("Unable to initialize card payment.");
       }
 
-      // Paystack securely collects card details.
+      // ------------------------------------------------------
+      // 3. OPEN PAYSTACK CARD PAYMENT
+      // ------------------------------------------------------
+
       const { default: Paystack } = await import("@paystack/inline-js");
 
       const popup = new Paystack();
@@ -520,7 +390,7 @@ export default function CheckoutPage() {
 
   if (paymentStage === "success" && completedOrder) {
     return (
-      <main className="flex min-h-screen mt-15 items-center justify-center bg-[#F5F7FC] px-4 py-12">
+      <main className="mt-15 flex min-h-screen items-center justify-center bg-[#F5F7FC] px-4 py-12">
         <section className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-4xl font-bold text-green-700">
             ✓
@@ -565,7 +435,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <Link
+          {/* <Link
             href={`/track-order/${encodeURIComponent(
               completedOrder.orderNumber,
             )}&trackingToken=${encodeURIComponent(
@@ -574,7 +444,7 @@ export default function CheckoutPage() {
             className="mt-7 block w-full rounded-lg bg-[#082B78] px-5 py-4 font-semibold text-white transition hover:bg-blue-900"
           >
             Track Your Order
-          </Link>
+          </Link> */}
 
           <Link
             href="/products"
@@ -582,153 +452,6 @@ export default function CheckoutPage() {
           >
             Continue Shopping
           </Link>
-        </section>
-      </main>
-    );
-  }
-
-  // ==========================================================
-  // BANK TRANSFER ACCOUNT DETAILS
-  // ==========================================================
-
-  if (paymentStage === "awaiting_transfer" && bankTransfer) {
-    return (
-      <main className="flex min-h-screen mt-15 items-center justify-center bg-[#F5F7FC] px-4 py-12">
-        <section className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-3xl text-[#082B78]">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-8 w-8"
-              >
-                <path d="M3 10h18M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18M12 3 2 8h20L12 3Z" />
-              </svg>
-            </div>
-
-            <h1 className="mt-5 text-2xl font-bold text-[#082B78]">
-              Complete Your Bank Transfer
-            </h1>
-
-            <p className="mt-2 text-sm leading-6 text-gray-600">
-              Transfer the exact amount below to the bank account generated for
-              your order.
-            </p>
-          </div>
-
-          <div className="mt-7 rounded-xl border border-blue-100 bg-blue-50 p-5">
-            <p className="text-center text-sm text-blue-900">
-              Amount to transfer
-            </p>
-
-            <p className="mt-2 text-center text-3xl font-bold text-[#082B78]">
-              {formatCurrency(bankTransfer.amount)}
-            </p>
-          </div>
-
-          <div className="mt-6 space-y-5">
-            <div className="border-b border-gray-100 pb-4">
-              <p className="text-sm text-gray-500">Bank Name</p>
-              <p className="mt-1 font-semibold text-gray-900">
-                {bankTransfer.bankName}
-              </p>
-            </div>
-
-            <div className="border-b border-gray-100 pb-4">
-              <p className="text-sm text-gray-500">Beneficiary Name</p>
-              <p className="mt-1 font-semibold text-gray-900">
-                {bankTransfer.accountName || "Not provided"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm text-gray-500">Account Number</p>
-
-              <div className="mt-2 flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="flex-1 break-all text-xl font-bold tracking-wider text-[#082B78]">
-                  {bankTransfer.accountNumber}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => void copyAccountNumber()}
-                  className="shrink-0 rounded-lg bg-[#082B78] px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-900"
-                >
-                  {copied ? "Copied!" : "Copy"}
-                </button>
-              </div>
-            </div>
-
-            {bankTransfer.accountExpiresAt && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                <p className="text-sm font-semibold text-amber-900">
-                  Account Expiry
-                </p>
-
-                <p className="mt-1 text-sm text-amber-800">
-                  {new Date(bankTransfer.accountExpiresAt).toLocaleString(
-                    "en-NG",
-                    {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    },
-                  )}
-                </p>
-
-                <p className="mt-2 text-xs text-amber-800">
-                  Complete your transfer before this account expires.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-6 rounded-lg border border-gray-200 p-4">
-            <p className="text-sm font-semibold text-gray-800">
-              Important instructions
-            </p>
-
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600">
-              <li>Transfer the exact amount displayed above.</li>
-              <li>Use the bank account details provided here.</li>
-              <li>Do not transfer to any other account.</li>
-              <li>
-                Your order will only be confirmed after Paystack verifies your
-                payment.
-              </li>
-            </ul>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
-            >
-              {error}
-            </div>
-          )}
-
-          <button
-            type="button"
-            disabled={isVerifying}
-            onClick={() => void confirmPayment(bankTransfer.reference)}
-            className="mt-7 w-full rounded-lg bg-[#082B78] px-5 py-4 font-semibold text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isVerifying
-              ? "Checking Payment..."
-              : "I've Made the Transfer — Verify Payment"}
-          </button>
-
-          <p className="mt-4 text-center text-xs leading-5 text-gray-500">
-            We automatically check your payment status with Paystack every 10
-            seconds. You can also check manually.
-          </p>
-
-          <p className="mt-3 text-center text-xs text-gray-400">
-            Payment Reference: {bankTransfer.reference}
-          </p>
         </section>
       </main>
     );
@@ -818,8 +541,7 @@ export default function CheckoutPage() {
           <h1 className="mt-4 text-3xl font-bold text-[#082B78]">Checkout</h1>
 
           <p className="mt-2 text-gray-600">
-            Enter your delivery information and choose how you would like to
-            pay.
+            Enter your delivery information to continue to secure card payment.
           </p>
         </div>
 
@@ -1077,148 +799,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* PAYMENT METHOD MODAL - SHOWN AFTER FORM VALIDATES */}
-
-            {showPaymentMethods && (
-              <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-                role="presentation"
-              >
-                <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="payment-method-title"
-                  className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
-                >
-                  <div className="mb-6 flex items-start justify-between gap-4">
-                    <div>
-                      <h2
-                        id="payment-method-title"
-                        className="text-xl font-semibold text-[#082B78]"
-                      >
-                        Choose Payment Method
-                      </h2>
-
-                      <p className="mt-1 text-sm text-gray-500">
-                        Select how you would like to pay for your order.
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPaymentMethods(false)}
-                      aria-label="Close payment method dialog"
-                      className="rounded-full p-2 text-gray-500 hover:bg-gray-100"
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-1">
-                    {/* CARD PAYMENT */}
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPaymentMethod("CARD")}
-                      className={`rounded-xl border p-2 text-left transition flex items-center gap-2 ${
-                        selectedPaymentMethod === "CARD"
-                          ? "border-[#082B78] bg-blue-50 ring-1 ring-[#082B78]"
-                          : "border-gray-200 hover:border-blue-300"
-                      }`}
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-[#082B78]">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                        >
-                          <rect x="2" y="5" width="20" height="14" rx="2" />
-                          <path d="M2 10h20M6 15h4" />
-                        </svg>
-                      </div>
-
-                      <div>
-                        <h3 className="mt-4 text-sm font-semibold text-gray-900">
-                          Debit / Credit Card
-                        </h3>
-
-                        <p className="mt-1 text-xs leading-5 text-gray-500">
-                          Pay securely using your bank card.
-                        </p>
-                      </div>
-                    </button>
-
-                    {/* BANK TRANSFER */}
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPaymentMethod("BANK_TRANSFER")}
-                      className={`rounded-xl border p-2 text-left transition flex items-center gap-2 ${
-                        selectedPaymentMethod === "BANK_TRANSFER"
-                          ? "border-[#082B78] bg-blue-50 ring-1 ring-[#082B78]"
-                          : "border-gray-200 hover:border-blue-300"
-                      }`}
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-[#082B78]">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                        >
-                          <path d="M3 10h18M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18M12 3 2 8h20L12 3Z" />
-                        </svg>
-                      </div>
-
-                      <div>
-                        <h3 className="mt-4 text-sm font-semibold text-gray-900">
-                          Bank Transfer
-                        </h3>
-
-                        <p className="mt-1 text-xs leading-5 text-gray-500">
-                          Pay using a bank account.
-                        </p>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="mt-5 rounded-lg border border-blue-100 bg-blue-50 p-4">
-                    <p className="text-sm leading-6 text-blue-900">
-                      {selectedPaymentMethod === "CARD"
-                        ? "You will complete your card payment through Paystack's secure payment popup."
-                        : "Paystack will generate a bank account for your transfer."}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setShowPaymentMethods(false)}
-                      className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50"
-                    >
-                      Cancel
-                    </button>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="rounded-lg bg-[#082B78] px-5 py-3 font-semibold text-white hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {isSubmitting
-                        ? "Preparing Payment..."
-                        : `Pay ${formatCurrency(total)}`}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* GENERAL ERROR MESSAGE: PAYMENT / STOCK / CART */}
+            {/* GENERAL ERROR MESSAGE */}
 
             {error && (
               <div
@@ -1298,7 +879,7 @@ export default function CheckoutPage() {
             </button>
 
             <p className="mt-3 text-center text-xs text-gray-500">
-              Secure checkout powered by Paystack.
+              Card payments are securely processed by Paystack.
             </p>
           </aside>
         </form>
