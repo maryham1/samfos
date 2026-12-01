@@ -614,8 +614,8 @@ export default function CheckoutPage() {
             </h1>
 
             <p className="mt-2 text-sm leading-6 text-gray-600">
-              Transfer the exact amount below to the temporary bank account
-              generated for your order.
+              Transfer the exact amount below to the bank account generated for
+              your order.
             </p>
           </div>
 
@@ -692,7 +692,7 @@ export default function CheckoutPage() {
 
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600">
               <li>Transfer the exact amount displayed above.</li>
-              <li>Use the temporary account details provided here.</li>
+              <li>Use the bank account details provided here.</li>
               <li>Do not transfer to any other account.</li>
               <li>
                 Your order will only be confirmed after Paystack verifies your
@@ -856,7 +856,7 @@ export default function CheckoutPage() {
                         ? "customerName-error"
                         : undefined
                     }
-                    className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                    className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8] ${
                       fieldErrors.customerName
                         ? "border-red-500"
                         : "border-gray-300"
@@ -893,7 +893,7 @@ export default function CheckoutPage() {
                         ? "customerEmail-error"
                         : undefined
                     }
-                    className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                    className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8] ${
                       fieldErrors.customerEmail
                         ? "border-red-500"
                         : "border-gray-300"
@@ -930,7 +930,7 @@ export default function CheckoutPage() {
                         ? "customerPhone-error"
                         : undefined
                     }
-                    className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                    className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8] ${
                       fieldErrors.customerPhone
                         ? "border-red-500"
                         : "border-gray-300"
@@ -977,7 +977,7 @@ export default function CheckoutPage() {
                         ? "deliveryAddress-error"
                         : undefined
                     }
-                    className={`w-full resize-none rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                    className={`w-full resize-none rounded-lg border px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8] ${
                       fieldErrors.deliveryAddress
                         ? "border-red-500"
                         : "border-gray-300"
@@ -1011,7 +1011,7 @@ export default function CheckoutPage() {
                       aria-describedby={
                         fieldErrors.city ? "city-error" : undefined
                       }
-                      className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                      className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8] ${
                         fieldErrors.city ? "border-red-500" : "border-gray-300"
                       }`}
                     />
@@ -1042,7 +1042,7 @@ export default function CheckoutPage() {
                       aria-describedby={
                         fieldErrors.state ? "state-error" : undefined
                       }
-                      className={`w-full rounded-lg border px-4 py-3 outline-none focus:border-[#0057B8] ${
+                      className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8] ${
                         fieldErrors.state ? "border-red-500" : "border-gray-300"
                       }`}
                     />
@@ -1071,7 +1071,7 @@ export default function CheckoutPage() {
                       updateField("deliveryNote", e.target.value)
                     }
                     placeholder="Any additional delivery instructions?"
-                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#0057B8]"
+                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-gray-900 placeholder:text-gray-500 placeholder:opacity-100 outline-none focus:border-[#0057B8]"
                   />
                 </div>
               </div>
@@ -1181,7 +1181,7 @@ export default function CheckoutPage() {
                         </h3>
 
                         <p className="mt-1 text-xs leading-5 text-gray-500">
-                          Pay using a temporary bank account.
+                          Pay using a bank account.
                         </p>
                       </div>
                     </button>
@@ -1191,7 +1191,7 @@ export default function CheckoutPage() {
                     <p className="text-sm leading-6 text-blue-900">
                       {selectedPaymentMethod === "CARD"
                         ? "You will complete your card payment through Paystack's secure payment popup."
-                        : "Paystack will generate a temporary bank account for your transfer."}
+                        : "Paystack will generate a bank account for your transfer."}
                     </p>
                   </div>
 
