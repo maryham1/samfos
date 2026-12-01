@@ -56,3 +56,9 @@ export async function cancelOrder(
     data,
   );
 }
+
+export async function deleteDeliveredOrder(
+  orderId: string,
+): Promise<OrderActionResponse> {
+  return api.delete<OrderActionResponse>(`/orders/admin/${orderId}`);
+}

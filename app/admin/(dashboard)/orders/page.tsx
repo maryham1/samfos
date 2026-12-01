@@ -31,6 +31,7 @@ import {
   CalendarDays,
   ClipboardList,
   Ban,
+  Trash2,
 } from "lucide-react";
 
 import { ApiError } from "@/app/src/lib/api";
@@ -40,6 +41,7 @@ import {
   getAdminOrderById,
   updateOrderStatus,
   cancelOrder,
+  deleteDeliveredOrder,
 } from "@/app/src/services/admin/order.service";
 
 import type { Order, OrderStatus, PaymentStatus } from "@/app/src/types/order";
@@ -220,6 +222,11 @@ export default function OrdersPage() {
   const [cancelError, setCancelError] = useState("");
   const [cancelling, setCancelling] = useState(false);
 
+  // Delete order
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletingOrder, setDeletingOrder] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
   // --------------------------------------------------
   // LOAD ORDERS
   // --------------------------------------------------
@@ -327,7 +334,14 @@ export default function OrdersPage() {
   // --------------------------------------------------
 
   function openStatusModal() {
-    if (!selectedOrder) return;
+    if (
+      !selectedOrder ||
+      selectedOrder.orderStatus === "PENDING_PAYMENT" ||
+      selectedOrder.orderStatus === "DELIVERED" ||
+      selectedOrder.orderStatus === "CANCELLED"
+    ) {
+      return;
+    }
 
     setStatusForm({
       status: "",
@@ -347,6 +361,15 @@ export default function OrdersPage() {
     event.preventDefault();
 
     if (!selectedOrder) return;
+
+    if (
+      selectedOrder.orderStatus === "PENDING_PAYMENT" ||
+      selectedOrder.orderStatus === "DELIVERED" ||
+      selectedOrder.orderStatus === "CANCELLED"
+    ) {
+      setStatusError("This order cannot be updated from its current status.");
+      return;
+    }
 
     setStatusError("");
 
@@ -371,7 +394,11 @@ export default function OrdersPage() {
 
       setShowStatusModal(false);
 
-      setSuccessMessage("Order status updated successfully.");
+      setSuccessMessage(
+        statusForm.status === "DELIVERED"
+          ? "Order marked as delivered. The delivery notification has been requested."
+          : "Order status updated successfully.",
+      );
 
       const response = await getAdminOrderById(selectedOrder.orderId);
 
@@ -390,6 +417,16 @@ export default function OrdersPage() {
   // --------------------------------------------------
 
   function openCancelModal() {
+    if (!selectedOrder) return;
+
+    if (
+      selectedOrder.orderStatus === "DELIVERED" ||
+      selectedOrder.orderStatus === "CANCELLED" ||
+      selectedOrder.paymentStatus === "SUCCESS"
+    ) {
+      return;
+    }
+
     setCancelReason("");
     setCancelError("");
     setShowCancelModal(true);
@@ -405,7 +442,6 @@ export default function OrdersPage() {
     if (!selectedOrder) return;
 
     setCancelError("");
-
     setCancelling(true);
 
     try {
@@ -425,6 +461,51 @@ export default function OrdersPage() {
       setCancelError(getErrorMessage(error));
     } finally {
       setCancelling(false);
+    }
+  }
+
+  // --------------------------------------------------
+  // DELETE DELIVERED OR CANCELLED ORDER
+  // --------------------------------------------------
+
+  function openDeleteModal() {
+    if (
+      !selectedOrder ||
+      !["DELIVERED", "CANCELLED"].includes(selectedOrder.orderStatus)
+    ) {
+      return;
+    }
+
+    setDeleteError("");
+    setShowDeleteModal(true);
+  }
+
+  async function handleDeleteOrder() {
+    if (!selectedOrder) return;
+
+    if (!["DELIVERED", "CANCELLED"].includes(selectedOrder.orderStatus)) {
+      setDeleteError("Only delivered or cancelled orders can be deleted.");
+      return;
+    }
+
+    setDeleteError("");
+    setDeletingOrder(true);
+
+    try {
+      const orderNumber = selectedOrder.orderNumber;
+
+      await deleteDeliveredOrder(selectedOrder.orderId);
+
+      setShowDeleteModal(false);
+      setSelectedOrder(null);
+
+      setSuccessMessage(`Order ${orderNumber} deleted successfully.`);
+
+      await loadOrders();
+    } catch (error) {
+      setDeleteError(getErrorMessage(error));
+    } finally {
+      setDeletingOrder(false);
     }
   }
 
@@ -1087,23 +1168,33 @@ export default function OrdersPage() {
 
               {/* ORDER ACTIONS */}
 
-              {selectedOrder.orderStatus !== "DELIVERED" &&
-                selectedOrder.orderStatus !== "CANCELLED" && (
-                  <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-between">
-                    <div>
-                      {selectedOrder.paymentStatus !== "SUCCESS" && (
-                        <Button variant="danger" onClick={openCancelModal}>
-                          <Ban size={15} />
-                          Cancel Order
-                        </Button>
-                      )}
-                    </div>
+              <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  {selectedOrder.orderStatus !== "DELIVERED" &&
+                    selectedOrder.orderStatus !== "CANCELLED" &&
+                    selectedOrder.paymentStatus !== "SUCCESS" && (
+                      <Button variant="danger" onClick={openCancelModal}>
+                        <Ban size={15} />
+                        Cancel Order
+                      </Button>
+                    )}
+                </div>
 
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  {["DELIVERED", "CANCELLED"].includes(
+                    selectedOrder.orderStatus,
+                  ) ? (
+                    <Button variant="danger" onClick={openDeleteModal}>
+                      <Trash2 size={15} />
+                      Delete Order
+                    </Button>
+                  ) : selectedOrder.orderStatus !== "PENDING_PAYMENT" ? (
                     <Button onClick={openStatusModal}>
                       Update Order Status
                     </Button>
-                  </div>
-                )}
+                  ) : null}
+                </div>
+              </div>
             </div>
           )}
         </Modal>
@@ -1260,6 +1351,59 @@ export default function OrdersPage() {
               </Button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* --------------------------------------------------
+          DELETE ORDER MODAL
+      -------------------------------------------------- */}
+
+      {showDeleteModal && selectedOrder && (
+        <Modal
+          title="Delete Order"
+          onClose={() => !deletingOrder && setShowDeleteModal(false)}
+        >
+          <div className="space-y-5">
+            {deleteError && <FormError message={deleteError} />}
+
+            <div className="flex items-start gap-3 rounded-lg bg-red-50 p-4 text-red-700">
+              <AlertCircle size={21} className="mt-0.5 shrink-0" />
+
+              <div>
+                <p className="text-sm font-semibold">
+                  Are you sure you want to delete this order?
+                </p>
+
+                <p className="mt-1 text-sm">
+                  Order {selectedOrder.orderNumber} is currently{" "}
+                  {statusLabel(selectedOrder.orderStatus).toLowerCase()}.
+                  Deleting it will permanently remove the order and its
+                  associated items, payment records and status history.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowDeleteModal(false)}
+                disabled={deletingOrder}
+              >
+                Go Back
+              </Button>
+
+              <Button
+                type="button"
+                variant="danger"
+                loading={deletingOrder}
+                onClick={() => void handleDeleteOrder()}
+              >
+                <Trash2 size={15} />
+                Confirm Delete
+              </Button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>
