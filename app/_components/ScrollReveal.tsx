@@ -1,10 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { useInView } from "react-intersection-observer";
 
 type ScrollRevealProps = {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   delay?: number;
 };
@@ -23,18 +24,8 @@ export default function ScrollReveal({
     <motion.div
       ref={ref}
       className={className}
-      initial={{
-        opacity: 0,
-        y: 40,
-      }}
-      animate={
-        inView
-          ? {
-              opacity: 1,
-              y: 0,
-            }
-          : {}
-      }
+      initial={{ opacity: 0, y: 40 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
       transition={{
         duration: 0.7,
         delay,

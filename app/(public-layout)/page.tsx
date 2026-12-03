@@ -4,17 +4,22 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Headphones, Mail, Phone } from "lucide-react";
-
 import { AnimatePresence, motion } from "motion/react";
-import { projects, services, strengths } from "../constants/static-data";
-import ScrollReveal from "../_components/ScrollReveal";
+
+import {
+  getPublicHeroImages,
+  getPublicAboutImages,
+  getPublicProjects,
+} from "@/app/src/services/public/website-content.service";
+
+import type { SiteImage, Project } from "@/app/src/types/website-content";
+
+import { services, strengths } from "../constants/static-data";
 import FloatingContact from "../_components/FloatingContact";
+import ScrollReveal from "../_components/ScrollReveal";
 
-// export const metadata = {
-//   title: "Home",
-// };
-
-const heroBackgrounds = [
+// Fallback hero images
+const fallbackHeroBackgrounds = [
   {
     src: "/herosection-images/heroSection-bg.png",
     alt: "Samfos Engineering electrical installation",
@@ -30,6 +35,22 @@ const heroBackgrounds = [
   {
     src: "/herosection-images/solar-and-power.png",
     alt: "Samfos Engineering solar and power installation",
+  },
+];
+
+// Fallback About images
+const fallbackAboutImages = [
+  {
+    src: "/samfos-projects/mechanical.png",
+    alt: "Samfos Engineering mechanical installation",
+  },
+  {
+    src: "/samfos-projects/project4.jpg",
+    alt: "Samfos Engineering solar installation",
+  },
+  {
+    src: "/samfos-projects/project5.jpg",
+    alt: "Samfos Engineering electrical installation",
   },
 ];
 
@@ -54,12 +75,10 @@ export default function Home() {
                       : ""
                   }`}
                 >
-                  {/* Icon */}
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#008FE8]/60">
                     <Icon size={22} className="text-white" />
                   </div>
 
-                  {/* Text */}
                   <div>
                     <h3 className="text-sm font-semibold text-white">
                       {item.title}
@@ -93,16 +112,62 @@ export default function Home() {
   );
 }
 
+// ============================================
+// HERO SECTION
+// ============================================
+
 export function Hero() {
   const [activeBackground, setActiveBackground] = useState(0);
 
+  const [heroImages, setHeroImages] = useState<{ src: string; alt: string }[]>(
+    fallbackHeroBackgrounds,
+  );
+
+  // Fetch hero images from the backend
   useEffect(() => {
+    let isMounted = true;
+
+    async function loadHeroImages() {
+      try {
+        const images = await getPublicHeroImages();
+
+        if (!isMounted || !images.length) return;
+
+        setHeroImages(
+          images.map((image: SiteImage) => ({
+            src: image.imageUrl,
+            alt: image.alt || "Samfos Engineering",
+          })),
+        );
+      } catch (error) {
+        console.error("Failed to load hero images:", error);
+      }
+    }
+
+    loadHeroImages();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Automatically rotate hero images
+  useEffect(() => {
+    if (heroImages.length <= 1) return;
+
     const interval = window.setInterval(() => {
-      setActiveBackground((current) => (current + 1) % heroBackgrounds.length);
+      setActiveBackground((current) => (current + 1) % heroImages.length);
     }, 5000);
 
     return () => window.clearInterval(interval);
-  }, []);
+  }, [heroImages]);
+
+  // Reset active image when the collection changes
+  useEffect(() => {
+    setActiveBackground(0);
+  }, [heroImages]);
+
+  const activeImage = heroImages[activeBackground] ?? heroImages[0];
 
   return (
     <section id="home" className="relative overflow-hidden bg-[#061426]">
@@ -110,7 +175,7 @@ export function Hero() {
       <div className="absolute inset-0">
         <AnimatePresence mode="sync">
           <motion.div
-            key={heroBackgrounds[activeBackground].src}
+            key={activeImage.src}
             initial={{ opacity: 0, scale: 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
@@ -121,11 +186,12 @@ export function Hero() {
             className="absolute inset-0"
           >
             <Image
-              src={heroBackgrounds[activeBackground].src}
-              alt={heroBackgrounds[activeBackground].alt}
+              src={activeImage.src}
+              alt={activeImage.alt}
               fill
               priority={activeBackground === 0}
               sizes="100vw"
+              unoptimized
               className="object-cover object-center"
             />
           </motion.div>
@@ -137,7 +203,6 @@ export function Hero() {
 
       {/* Content */}
       <div className="relative z-10 mx-auto mt-15 flex flex-col justify-center gap-10 px-6 py-10 md:px-8 lg:px-12">
-        {/* Small heading */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -197,30 +262,86 @@ export function Hero() {
           }}
           className="flex flex-col gap-4 sm:flex-row"
         >
-          <button className="group inline-flex items-center justify-center gap-3 rounded-md bg-[#082B78] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#0054C7]">
-            <Link href="/services">Our Services</Link>
-
+          <Link
+            href="/services"
+            className="group inline-flex items-center justify-center gap-3 rounded-md bg-[#082B78] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#0054C7]"
+          >
+            Our Services
             <ArrowRight
               size={18}
               className="transition-transform duration-300 group-hover:translate-x-1"
             />
-          </button>
+          </Link>
 
-          <button className="group inline-flex items-center justify-center gap-3 rounded-md bg-white px-7 py-3.5 text-sm font-semibold text-[#082B78] transition-all duration-300 hover:bg-gray-100">
-            <Link href="/products">Shop our products</Link>
-
+          <Link
+            href="/products"
+            className="group inline-flex items-center justify-center gap-3 rounded-md bg-white px-7 py-3.5 text-sm font-semibold text-[#082B78] transition-all duration-300 hover:bg-gray-100"
+          >
+            Shop our products
             <ArrowRight
               size={18}
               className="transition-transform duration-300 group-hover:translate-x-1"
             />
-          </button>
+          </Link>
         </motion.div>
       </div>
     </section>
   );
 }
 
+// ============================================
+// ABOUT SECTION
+// ============================================
+
 export function About() {
+  const [aboutImages, setAboutImages] = useState<
+    { src: string; alt: string }[]
+  >([]);
+  const [loadingAboutImages, setLoadingAboutImages] = useState(true);
+
+  // Fetch About images from the backend first.
+  // Use fallback images only when the API returns no images or fails.
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadAboutImages() {
+      try {
+        const images = await getPublicAboutImages();
+
+        if (!isMounted) return;
+
+        const apiImages = (images ?? [])
+          .filter((image: SiteImage) => Boolean(image.imageUrl))
+          .slice(0, 3)
+          .map((image: SiteImage) => ({
+            src: image.imageUrl,
+            alt: image.alt || "Samfos Engineering",
+          }));
+
+        setAboutImages(apiImages.length > 0 ? apiImages : fallbackAboutImages);
+      } catch (error) {
+        console.error("Failed to load About images:", error);
+
+        if (isMounted) {
+          setAboutImages(fallbackAboutImages);
+        }
+      } finally {
+        if (isMounted) {
+          setLoadingAboutImages(false);
+        }
+      }
+    }
+
+    loadAboutImages();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const mainImage = aboutImages[0];
+  const sideImages = aboutImages.slice(1, 3);
+
   return (
     <section id="about" className="bg-white px-6 py-10 md:px-8 lg:px-12">
       <ScrollReveal>
@@ -254,51 +375,91 @@ export function About() {
               </div>
 
               {/* CTA */}
-              <button className="group inline-flex items-center gap-3 rounded-md bg-[#082B78] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#061f59]">
-                <Link href="/about">Learn More About Us</Link>
-
+              <Link
+                href="/about"
+                className="group inline-flex items-center gap-3 rounded-md bg-[#082B78] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#061f59]"
+              >
+                Learn More About Us
                 <ArrowRight
                   size={17}
                   className="transition-transform duration-300 group-hover:translate-x-1"
                 />
-              </button>
+              </Link>
             </div>
           </ScrollReveal>
 
-          {/* Right image */}
+          {/* Right images */}
           <ScrollReveal>
-            <div className="grid grid-cols-2 gap-4">
-              {/* Main Image */}
-              <div className="relative h-[250px] overflow-hidden rounded-xl md:h-[350px]">
+            {loadingAboutImages ? (
+              <div
+                className="h-[280px] w-full animate-pulse rounded-xl bg-gray-200 sm:h-[320px] md:h-[350px]"
+                aria-label="Loading About images"
+                aria-busy="true"
+              />
+            ) : aboutImages.length === 1 ? (
+              /* One image: full available width */
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[16/10] md:aspect-[4/3]">
                 <Image
-                  src="/samfos-projects/mechanical.png"
-                  alt="Samfos Engineering mechanical installation"
+                  src={mainImage.src}
+                  alt={mainImage.alt}
                   fill
+                  unoptimized
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover transition-transform duration-500 hover:scale-105"
                 />
               </div>
-
-              {/* Smaller Images */}
-              <div className="flex flex-col gap-4">
-                <div className="relative h-[115px] overflow-hidden rounded-xl md:h-[165px]">
+            ) : aboutImages.length === 2 ? (
+              /* Two images: responsive equal-sized layout */
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {aboutImages.map((image, index) => (
+                  <div
+                    key={`${image.src}-${index}`}
+                    className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[3/4] md:aspect-[4/5] lg:aspect-[3/4]"
+                  >
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              /* Three images: original main-and-side layout */
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="relative h-[240px] overflow-hidden rounded-xl sm:h-[280px] md:h-[350px]">
                   <Image
-                    src="/samfos-projects/project4.jpg"
-                    alt="Samfos Engineering solar installation"
+                    src={mainImage.src}
+                    alt={mainImage.alt}
                     fill
+                    unoptimized
+                    sizes="(max-width: 768px) 50vw, 30vw"
                     className="object-cover transition-transform duration-500 hover:scale-105"
                   />
                 </div>
 
-                <div className="relative h-[115px] overflow-hidden rounded-xl md:h-[165px]">
-                  <Image
-                    src="/samfos-projects/project5.jpg"
-                    alt="Samfos Engineering electrical installation"
-                    fill
-                    className="object-cover transition-transform duration-500 hover:scale-105"
-                  />
+                <div className="flex min-h-0 flex-col gap-3 sm:gap-4">
+                  {sideImages.map((image, index) => (
+                    <div
+                      key={`${image.src}-${index}`}
+                      className="relative min-h-[112px] flex-1 overflow-hidden rounded-xl sm:min-h-[132px] md:min-h-[165px]"
+                    >
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 50vw, 20vw"
+                        className="object-cover transition-transform duration-500 hover:scale-105"
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
           </ScrollReveal>
         </div>
       </ScrollReveal>
@@ -306,9 +467,13 @@ export function About() {
   );
 }
 
+// ============================================
+// SERVICES SECTION
+// ============================================
+
 export function Services() {
   return (
-    <section id="services" className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12">
+    <section className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12">
       <ScrollReveal>
         <div className="mx-auto max-w-7xl space-y-4">
           {/* Section Header */}
@@ -371,7 +536,52 @@ export function Services() {
   );
 }
 
+// ============================================
+// OUR WORK / PROJECTS SECTION
+// ============================================
+
 export function OurWork() {
+  const [websiteProjects, setWebsiteProjects] = useState<Project[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
+
+  // Fetch published projects from the backend
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadProjects() {
+      try {
+        const data = await getPublicProjects();
+
+        if (!isMounted) return;
+
+        // Show only the first five projects
+        setWebsiteProjects(data.slice(0, 5));
+      } catch (error) {
+        console.error("Failed to load website projects:", error);
+
+        if (isMounted) {
+          setWebsiteProjects([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoadingProjects(false);
+        }
+      }
+    }
+
+    loadProjects();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Hide the entire projects section when loading finishes
+  // and there are no published projects.
+  if (!loadingProjects && websiteProjects.length === 0) {
+    return null;
+  }
+
   return (
     <section id="work" className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12">
       <ScrollReveal>
@@ -386,61 +596,96 @@ export function OurWork() {
               Some Of Our Completed Projects
             </h2>
 
-            <div className="mx-auto mt-42h-[3px] w-12 bg-[#00A9E0]" />
+            <div className="mx-auto mt-4 h-[3px] w-12 bg-[#00A9E0]" />
           </div>
 
-          {/* Projects */}
-          <ScrollReveal>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-              {projects.map((project) => (
-                <article
-                  key={project.title}
-                  className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+          {/* Projects Skeleton */}
+          {loadingProjects ? (
+            <div
+              className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5"
+              aria-label="Loading projects"
+              aria-busy="true"
+            >
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-white"
                 >
-                  {/* Image */}
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
-                    />
-                  </div>
+                  {/* Image skeleton */}
+                  <div className="aspect-[4/3] animate-pulse bg-gray-200" />
 
-                  {/* Content */}
-                  <div className="p-5">
-                    <h3 className="text-base font-semibold text-gray-950">
-                      {project.title}
-                    </h3>
-
-                    <p className="mt-2 text-sm leading-6 text-gray-600">
-                      {project.description}
-                    </p>
+                  {/* Text skeleton */}
+                  <div className="space-y-3 p-5">
+                    <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
+                    <div className="h-3 w-full animate-pulse rounded bg-gray-100" />
+                    <div className="h-3 w-full animate-pulse rounded bg-gray-100" />
+                    <div className="h-3 w-2/3 animate-pulse rounded bg-gray-100" />
                   </div>
-                </article>
+                </div>
               ))}
             </div>
-          </ScrollReveal>
+          ) : (
+            <ScrollReveal>
+              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+                {websiteProjects.map((project) => (
+                  <article
+                    key={project.projectId}
+                    className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    {/* Image */}
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <Image
+                        src={project.imageUrl}
+                        alt={project.title}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-5">
+                      <h3 className="text-base font-semibold text-gray-950">
+                        {project.title}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-6 text-gray-600">
+                        {project.description}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </ScrollReveal>
+          )}
 
           {/* View More */}
-          <ScrollReveal>
-            <div className="flex justify-center">
-              <button className="group inline-flex items-center gap-3 rounded-md border border-[#0057B8] px-6 py-3 text-sm font-semibold text-[#0057B8] transition-all duration-300 hover:bg-[#0057B8] hover:text-white">
-                <Link href="/projects">View More Projects</Link>
-
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </button>
-            </div>
-          </ScrollReveal>
+          {!loadingProjects && websiteProjects.length > 0 && (
+            <ScrollReveal>
+              <div className="flex justify-center">
+                <Link
+                  href="/projects"
+                  className="group inline-flex items-center gap-3 rounded-md border border-[#0057B8] px-6 py-3 text-sm font-semibold text-[#0057B8] transition-all duration-300 hover:bg-[#0057B8] hover:text-white"
+                >
+                  View More Projects
+                  <ArrowRight
+                    size={17}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </Link>
+              </div>
+            </ScrollReveal>
+          )}
         </div>
       </ScrollReveal>
     </section>
   );
 }
+
+// ============================================
+// ENGINEERING CTA SECTION
+// ============================================
 
 export function EngineeringCTA() {
   return (

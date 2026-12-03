@@ -8,9 +8,8 @@ import {
   Package,
   Megaphone,
   ShoppingCart,
-  CreditCard,
-  Settings,
   UserCog,
+  Image as ImageIcon,
   X,
 } from "lucide-react";
 
@@ -47,17 +46,11 @@ export default function Sidebar({ isOpen, onClose, adminRole }: SidebarProps) {
       href: "/admin/orders",
       icon: ShoppingCart,
     },
-
-    // {
-    //   label: "Payments",
-    //   href: "/admin/payments",
-    //   icon: CreditCard,
-    // },
-    // {
-    //   label: "Settings",
-    //   href: "/admin/settings",
-    //   icon: Settings,
-    // },
+    {
+      label: "Website Content",
+      href: "/admin/website-content",
+      icon: ImageIcon,
+    },
 
     // Only ADMIN and SUPER_ADMIN can manage admin accounts.
     ...(adminRole === "SUPER_ADMIN" || adminRole === "ADMIN"
