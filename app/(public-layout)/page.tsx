@@ -1,23 +1,45 @@
 "use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Headphones, Mail, Phone } from "lucide-react";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { projects, services, strengths } from "../constants/static-data";
 import ScrollReveal from "../_components/ScrollReveal";
 import FloatingContact from "../_components/FloatingContact";
-import herobg from "@/public/heroSection-bg.png";
 
 // export const metadata = {
 //   title: "Home",
 // };
+
+const heroBackgrounds = [
+  {
+    src: "/herosection-images/heroSection-bg.png",
+    alt: "Samfos Engineering electrical installation",
+  },
+  {
+    src: "/herosection-images/mechanical.png",
+    alt: "Samfos Engineering mechanical engineering systems",
+  },
+  {
+    src: "/herosection-images/air-conditioning.png",
+    alt: "Samfos Engineering air conditioning installation",
+  },
+  {
+    src: "/herosection-images/solar-and-power.png",
+    alt: "Samfos Engineering solar and power installation",
+  },
+];
+
 export default function Home() {
   return (
     <>
       <Hero />
+
       {/* Bottom Strengths */}
-      <div className=" w-full bg-[#082B78]">
+      <div className="w-full bg-[#082B78]">
         <ScrollReveal>
           <div className="mx-auto grid max-w-7xl grid-cols-2 px-6 md:grid-cols-4 lg:grid-cols-4 md:px-8 lg:px-12">
             {strengths.map((item, index) => {
@@ -26,7 +48,7 @@ export default function Home() {
               return (
                 <div
                   key={item.title}
-                  className={`flex flex-col  gap-4 px-4 py-5 lg:px-6 ${
+                  className={`flex flex-col gap-4 px-4 py-5 lg:px-6 ${
                     index !== 0
                       ? "border-t border-white/15 sm:border-t-0 sm:border-l"
                       : ""
@@ -53,41 +75,62 @@ export default function Home() {
           </div>
         </ScrollReveal>
       </div>
-      {/* about section */}
+
+      {/* About section */}
       <About />
-      {/* services */}
+
+      {/* Services */}
       <Services />
-      {/* our work */}
+
+      {/* Our work */}
       <OurWork />
-      {/* engineering cta */}
+
+      {/* Engineering CTA */}
       <EngineeringCTA />
+
       <FloatingContact />
     </>
   );
 }
 
 export function Hero() {
+  const [activeBackground, setActiveBackground] = useState(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveBackground((current) => (current + 1) % heroBackgrounds.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   return (
     <section id="home" className="relative overflow-hidden bg-[#061426]">
-      {/* Background Image */}
-      <motion.div
-        initial={{ scale: 1.08 }}
-        animate={{ scale: 1 }}
-        transition={{
-          duration: 1.5,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="absolute inset-0"
-      >
-        <Image
-          src={herobg}
-          alt="Samfos Engineering electrical installation"
-          fill
-          placeholder="blur"
-          priority
-          className="object-cover object-center"
-        />
-      </motion.div>
+      {/* Automatically rotating background images */}
+      <div className="absolute inset-0">
+        <AnimatePresence mode="sync">
+          <motion.div
+            key={heroBackgrounds[activeBackground].src}
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: { duration: 1.2, ease: "easeInOut" },
+              scale: { duration: 6, ease: "linear" },
+            }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={heroBackgrounds[activeBackground].src}
+              alt={heroBackgrounds[activeBackground].alt}
+              fill
+              priority={activeBackground === 0}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-[#061426]/80" />
@@ -179,10 +222,10 @@ export function Hero() {
 
 export function About() {
   return (
-    <section id="about" className="bg-white px-6 md:px-8 lg:px-12 py-10 ">
+    <section id="about" className="bg-white px-6 py-10 md:px-8 lg:px-12">
       <ScrollReveal>
         <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 lg:grid-cols-2 lg:gap-0">
-          {/* left content */}
+          {/* Left content */}
           <ScrollReveal>
             <div className="max-w-xl space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#008FE8]">
@@ -197,7 +240,7 @@ export function About() {
               </h2>
 
               {/* Description */}
-              <div className="  text-[15px] leading-7 text-gray-600 md:w-[350px] lg:w-[500px]">
+              <div className="text-[15px] leading-7 text-gray-600 md:w-[350px] lg:w-[500px]">
                 <p>
                   Samfos Engineering is a reputable group of Mechanical &
                   Electrical Engineers delivering high-quality engineering
@@ -222,7 +265,7 @@ export function About() {
             </div>
           </ScrollReveal>
 
-          {/* right image */}
+          {/* Right image */}
           <ScrollReveal>
             <div className="grid grid-cols-2 gap-4">
               {/* Main Image */}
@@ -231,8 +274,7 @@ export function About() {
                   src="/samfos-projects/mechanical.png"
                   alt="Samfos Engineering mechanical installation"
                   fill
-                  className="object-cover  transition-transform duration-500 hover:scale-105"
-                  // sizes="(max-width: 1024px) 50vw, 30vw"
+                  className="object-cover transition-transform duration-500 hover:scale-105"
                 />
               </div>
 
@@ -266,15 +308,12 @@ export function About() {
 
 export function Services() {
   return (
-    <section
-      id="services"
-      className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12 "
-    >
+    <section id="services" className="bg-[#f2f7ff] px-6 py-10 md:px-8 lg:px-12">
       <ScrollReveal>
         <div className="mx-auto max-w-7xl space-y-4">
           {/* Section Header */}
-          <div className="mx-auto max-w-2xl text-center space-y-2">
-            <p className=" text-xs font-semibold uppercase tracking-wide text-[#008FE8]">
+          <div className="mx-auto max-w-2xl space-y-2 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#008FE8]">
               Our Services
             </p>
 
@@ -287,7 +326,7 @@ export function Services() {
 
           {/* Services Grid */}
           <ScrollReveal>
-            <div className=" grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {services.map((service) => {
                 const Icon = service.icon;
 
@@ -338,7 +377,7 @@ export function OurWork() {
       <ScrollReveal>
         <div className="mx-auto max-w-7xl space-y-4">
           {/* Section Header */}
-          <div className="text-center space-y-2">
+          <div className="space-y-2 text-center">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#008FE8]">
               Our Work
             </p>
@@ -405,11 +444,11 @@ export function OurWork() {
 
 export function EngineeringCTA() {
   return (
-    <section className="px-6 py-10 md:px-8 lg:px-12 bg-white">
+    <section className="bg-white px-6 py-10 md:px-8 lg:px-12">
       <ScrollReveal>
-        <div className="">
-          <div className="rounded-xl bg-[#082B78]  text-white px-10 py-10">
-            <div className="flex flex-col gap-8 md:flex-row lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div className="rounded-xl bg-[#082B78] px-10 py-10 text-white">
+            <div className="flex flex-col gap-8 md:flex-row lg:items-center lg:justify-between">
               {/* Left */}
               <div className="flex items-center gap-5">
                 {/* Icon */}
@@ -418,7 +457,7 @@ export function EngineeringCTA() {
                 </div>
 
                 {/* Text */}
-                <div className="w-auto md:w-[160px] lg:w-[300px] ">
+                <div className="w-auto md:w-[160px] lg:w-[300px]">
                   <h2 className="text-lg font-bold md:text-xl">
                     Need Engineering Solutions?
                   </h2>
@@ -431,7 +470,6 @@ export function EngineeringCTA() {
               </div>
 
               {/* Contact Details */}
-
               <div className="flex items-center gap-3">
                 <Phone size={28} strokeWidth={1.8} />
 

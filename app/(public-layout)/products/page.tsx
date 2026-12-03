@@ -84,11 +84,11 @@ export default function ProductsPage() {
         {/* Advertisement */}
         <AdvertisementBanner />
 
-        {/* Page heading */}
+        {/* Page heading and categories */}
         <section className="mt-10">
           <div className="mb-6">
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl">
-              Our Products
+              Our Products Categories
             </h1>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
@@ -97,8 +97,33 @@ export default function ProductsPage() {
             </p>
           </div>
 
-          {/* Search, category and sorting */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto] lg:items-center">
+          {/* Category buttons */}
+          <div className="mb-6 overflow-x-auto pb-2">
+            <div className="flex min-w-max items-center gap-2">
+              {categories.map((category) => {
+                const isActive = selectedCategory === category.value;
+
+                return (
+                  <button
+                    key={category.value}
+                    type="button"
+                    onClick={() => setSelectedCategory(category.value)}
+                    aria-pressed={isActive}
+                    className={`whitespace-nowrap rounded-lg border px-5 py-2.5 text-sm font-medium transition-all duration-200 ${
+                      isActive
+                        ? "border-[#082B78] bg-[#082B78] text-white shadow-sm"
+                        : "border-gray-200 bg-white text-gray-600 hover:border-[#082B78] hover:text-[#082B78]"
+                    }`}
+                  >
+                    {category.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Search and sorting */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto] lg:items-center">
             {/* Search */}
             <div className="relative w-full">
               <Search
@@ -115,25 +140,6 @@ export default function ProductsPage() {
                 className="w-full rounded-lg border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#082B78] focus:ring-2 focus:ring-blue-100"
               />
             </div>
-
-            {/* Category selector */}
-            <select
-              id="product-category"
-              value={selectedCategory}
-              onChange={(event) =>
-                setSelectedCategory(
-                  event.target.value as ProductCategory | "ALL",
-                )
-              }
-              aria-label="Filter by category"
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-3 text-sm text-gray-700 outline-none transition focus:border-[#082B78] focus:ring-2 focus:ring-blue-100 sm:w-full lg:min-w-[170px]"
-            >
-              {categories.map((category) => (
-                <option key={category.value} value={category.value}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
 
             {/* Sorting */}
             <div className="flex items-center gap-2">

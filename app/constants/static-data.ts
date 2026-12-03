@@ -54,11 +54,6 @@ export const services = [
 // strength
 export const strengths = [
   {
-    icon: BadgeCheck,
-    title: "Quality & Safety",
-    description: "We deliver quality work with a strong safety culture.",
-  },
-  {
     icon: Users,
     title: "Experienced Team",
     description: "Skilled professionals with years of industry experience.",
@@ -72,6 +67,11 @@ export const strengths = [
     icon: ShieldCheck,
     title: "Customer Satisfaction",
     description: "Your satisfaction is our top priority.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Quality & Safety",
+    description: "We deliver quality work with a strong safety culture.",
   },
 ];
 
@@ -139,6 +139,7 @@ export const servicess = [
     subServices: [
       "Power & Lighthning",
       "Power Distribution",
+      "Home Automation",
       "Earthling System & Lightning Arrestor",
       "Cctv System",
       "Fire Alarm System",
@@ -183,17 +184,18 @@ export const servicess = [
 
 export const approaches = [
   {
-    title: "Quality Assurance",
-    description:
-      "We deliver top-quality solutions that meet international standards.",
-    icon: BadgeCheck,
-  },
-  {
     title: "Experienced Team",
     description:
       "Our engineers and technicians bring expertise, skill and dedication to every project.",
     icon: HardHat,
   },
+  {
+    title: "Quality Assurance",
+    description:
+      "We deliver top-quality solutions that meet international standards.",
+    icon: BadgeCheck,
+  },
+
   {
     title: "Safety First",
     description:
